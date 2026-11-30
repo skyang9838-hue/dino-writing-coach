@@ -6,6 +6,8 @@ import { UNCHANGED_WRITING_MESSAGE, getLastCoachedWriting, getMissionPick, isUnc
 import { getMascotState } from '../lib/mascot.js'
 import { RevisionHistory } from './RevisionHistory.jsx'
 import { DinoIcon } from './DinoIcon.jsx'
+import { CoachingWait } from './CoachingWait.jsx'
+import { withMinimumWait } from '../lib/coachingWait.js'
 
 const AUTOSAVE_DELAY_MS = 800
 
@@ -65,7 +67,7 @@ export function WritingScreen({ submissionId, studentName, activity, initial }) 
     setIsCoaching(true)
     setError(null)
 
-    const result = await requestCoaching(submissionId, writing, selectedIds)
+    const result = await withMinimumWait(requestCoaching(submissionId, writing, selectedIds))
 
     if (result.error) {
       setError({ message: result.error })
@@ -161,7 +163,9 @@ export function WritingScreen({ submissionId, studentName, activity, initial }) 
             </div>
 
             <div className="feedback-panel-body">
-              {!feedback ? (
+              {isCoaching ? (
+                <CoachingWait />
+              ) : !feedback ? (
                 <p className="feedback-empty">
                   아직 코칭을 받지 않았어요.
                   <br />

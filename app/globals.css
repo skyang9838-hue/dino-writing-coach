@@ -2129,3 +2129,129 @@ a {
   color: #888;
   text-align: center;
 }
+
+/* 코칭 대기 화면 (components/CoachingWait.jsx) */
+.coaching-wait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  gap: 0.7rem;
+  padding: 1.2rem 0.6rem;
+  text-align: center;
+}
+
+.coaching-wait-dino {
+  position: relative;
+}
+
+.coaching-wait-dino img {
+  width: 96px;
+  height: auto;
+  animation: coaching-wait-bob 1.2s ease-in-out infinite;
+}
+
+.coaching-wait-dots {
+  position: absolute;
+  top: -4px;
+  right: -26px;
+  display: flex;
+  gap: 4px;
+  padding: 5px 8px;
+  background: #fff;
+  border: 1.5px solid #c8e6c9;
+  border-radius: 999px;
+}
+
+.coaching-wait-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2e7d32;
+  animation: coaching-wait-dot 1s ease-in-out infinite;
+}
+
+.coaching-wait-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.coaching-wait-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.coaching-wait-step {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #2e7d32;
+}
+
+.coaching-wait-progress {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coaching-wait-progress li {
+  width: 34px;
+  height: 6px;
+  border-radius: 999px;
+  background: #e0e0e0;
+  transition: background-color 0.4s;
+}
+
+.coaching-wait-progress li.is-done {
+  background: #66bb6a;
+}
+
+.coaching-wait-tip {
+  width: 100%;
+  max-width: 26rem;
+  margin-top: 0.6rem;
+  padding: 0.9rem 1.1rem;
+  background: #fff8e1;
+  border: 1.5px solid #ffe082;
+  border-radius: 12px;
+  text-align: left;
+  animation: coaching-wait-tip-in 0.4s ease-out;
+}
+
+.coaching-wait-tip-label {
+  margin: 0 0 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #f57f17;
+}
+
+.coaching-wait-tip-text {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #333;
+}
+
+@keyframes coaching-wait-bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-6px) rotate(2deg); }
+}
+
+@keyframes coaching-wait-dot {
+  0%, 100% { opacity: 0.25; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-3px); }
+}
+
+@keyframes coaching-wait-tip-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coaching-wait-dino img,
+  .coaching-wait-dots i,
+  .coaching-wait-tip {
+    animation: none;
+  }
+}
