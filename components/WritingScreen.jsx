@@ -1,12 +1,13 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { requestCoaching, saveDraft } from '../lib/actions.js'
 import { UNCHANGED_WRITING_MESSAGE, getLastCoachedWriting, getMissionPick, isUnchangedWriting } from '../lib/feedback.js'
 import { getMascotState } from '../lib/mascot.js'
 import { RevisionHistory } from './RevisionHistory.jsx'
 import { DinoIcon } from './DinoIcon.jsx'
-import { CoachingWait } from './CoachingWait.jsx'
+import { CoachingOverlay } from './CoachingOverlay.jsx'
+import { getEggStage } from '../lib/egg.js'
 import { withMinimumWait } from '../lib/coachingWait.js'
 
 const AUTOSAVE_DELAY_MS = 800
@@ -25,6 +26,9 @@ export function WritingScreen({ submissionId, studentName, activity, initial }) 
   const [error, setError] = useState(null)
   const [isHistoryOpen, setIsHistoryOpen] = useState(false)
   const [selectedIds, setSelectedIds] = useState([])
+  // 전체화면 게임 화면: { phase: 'waiting' } → { phase: 'result', previous, next } → null
+  const [overlay, setOverlay] = useState(null)
+  const closeOverlay = useCallback(() => setOverlay(null), [])
 
   // 좋은 점은 두 줄까지만 보이고 길면 "더 보기"로 편다 — 미션 세 개가 피드백
   // 칸 안에 스크롤 없이 들어오게.
@@ -66,12 +70,18 @@ export function WritingScreen({ submissionId, studentName, activity, initial }) 
   const handleCoachClick = async () => {
     setIsCoaching(true)
     setError(null)
+    setOverlay({ phase: 'waiting' })
+    const previousAttainment = attainment
 
     const result = await withMinimumWait(requestCoaching(submissionId, writing, selectedIds))
 
     if (result.error) {
       setError({ message: result.error })
+      setOverlay(null)
     } else {
+      // 검토 대기·반려된 글은 알 장면 없이 바로 결과로.
+      const plain = !result.feedback?.flagged && !result.feedback?.pending
+      setOverlay(plain ? { phase: 'result', previous: previousAttainment, next: result.attainment } : null)
       setFeedback(result.feedback)
       setAttainment(result.attainment)
       setRounds(result.rounds)
@@ -83,6 +93,7 @@ export function WritingScreen({ submissionId, studentName, activity, initial }) 
 
   return (
     <div className="container-write">
+      {overlay && <CoachingOverlay {...overlay} onClose={closeOverlay} />}
       <div className="write-screen">
         {/* 머리말·주제·도달도를 한 줄에 — 학생 노트북(약 1280×650)에서 글쓰기 칸이
             남는 높이를 최대한 받도록 윗부분을 낮게 둔다. */}
@@ -120,9 +131,12 @@ export function WritingScreen({ submissionId, studentName, activity, initial }) 
                   style={{ width: `${Math.min(attainment ?? 0, 100)}%` }}
                 />
               </div>
+              {/* 100% 전에는 알(금 단계), 깨어난 뒤에는 디노 얼굴 */}
               <img
-                src={`/dino/${mascot.face}.png`}
-                alt="디노"
+                src={
+                  getEggStage(attainment) === 'hatched' ? `/dino/${mascot.face}.png` : `/dino/${getEggStage(attainment)}.png`
+                }
+                alt={getEggStage(attainment) === 'hatched' ? '디노' : '디노 알'}
                 className="attainment-mascot"
                 style={{ left: `${Math.min(attainment ?? 0, 100)}%` }}
               />
@@ -163,9 +177,7 @@ export function WritingScreen({ submissionId, studentName, activity, initial }) 
             </div>
 
             <div className="feedback-panel-body">
-              {isCoaching ? (
-                <CoachingWait />
-              ) : !feedback ? (
+              {!feedback ? (
                 <p className="feedback-empty">
                   아직 코칭을 받지 않았어요.
                   <br />
