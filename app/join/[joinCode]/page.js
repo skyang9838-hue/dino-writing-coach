@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { prisma } from '../../../lib/prisma.js'
 import { JoinForm } from '../../../components/JoinForm.jsx'
 import { DinoIcon } from '../../../components/DinoIcon.jsx'
@@ -24,7 +25,7 @@ export default async function JoinPage({ params }) {
       <h1>
         <DinoIcon pose="wave" size="lg" /> 디노와 함께 글쓰기
       </h1>
-      <p className="page-subtitle">이름을 입력하고 오늘의 글쓰기를 시작해요.</p>
+      <p className="page-subtitle">내 번호를 넣고 오늘의 글쓰기를 시작해요.</p>
 
       <div className="topic-card">
         <div>
@@ -39,6 +40,10 @@ export default async function JoinPage({ params }) {
       </div>
 
       <JoinForm joinCode={joinCode.toUpperCase()} />
+
+      <Link href="/privacy" className="privacy-link">
+        개인정보 처리방침
+      </Link>
     </div>
   )
 }

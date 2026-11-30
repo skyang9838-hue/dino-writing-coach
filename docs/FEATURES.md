@@ -17,7 +17,8 @@ Next.js 16 App Router. 화면은 교사/학생 역할별로 분리되어 있고,
 | `/login` | 교사 | Google 로그인 |
 | `/dashboard` | 교사 | 내 활동 목록 + 활동 생성 폼(같은 화면 하단에 인라인) |
 | `/dashboard/[activityId]` | 교사 | 활동 상세 (참여 코드/QR, 참여 학생 목록) |
-| `/join/[joinCode]` | 학생 | 이름 입력 후 입장 |
+| `/join/[joinCode]` | 학생 | 번호 입력 후 입장 (실명 안 받음) |
+| `/privacy` | 누구나 | 개인정보 처리방침 (로그인·입장 화면 아래 링크) |
 | `/write/[submissionId]` | 학생 | 글쓰기·코칭 화면 |
 
 ---
@@ -101,9 +102,9 @@ Next.js 16 App Router. 화면은 교사/학생 역할별로 분리되어 있고,
 ## 5. 학생 — 참여 (`/join/[joinCode]`, `lib/actions.js`의 `joinActivity`)
 
 - 존재하지 않는 참여 코드로 접근하면 404.
-- 이름을 입력하면 `(activityId, studentName)` 조합으로 Submission을 찾거나 새로 생성(upsert) → `/write/[submissionId]`로 이동.
-- 같은 이름으로 다시 들어오면 기존 글/코칭 기록을 그대로 이어서 볼 수 있음 — 별도의 로그인이나 브라우저 저장 없이 DB의 이름 조합 자체가 복귀 키 역할을 한다.
-- 이름 미입력 등 검증 실패 시 같은 화면에 에러 메시지 표시(`useActionState` 사용).
+- **번호(1~99)** 를 입력한다. 실명은 받지 않는다(2026-12-01, 개인정보를 안 받으려고). DB `studentName`에 `"3번"`으로 넣고 `(activityId, studentName)` 조합으로 Submission을 찾거나 새로 생성(upsert) → `/write/[submissionId]`로 이동. 2026-12-01 이전 활동의 실명은 그대로 둠.
+- 같은 번호로 다시 들어오면 기존 글을 이어 쓴다. 단 **이미 글이 있는 번호면 "3번으로 들어갈까요? 이미 쓴 글이 있어요"** 확인 칸이 뜨고 [네, 3번이 맞아요]·[번호 다시 고르기] 중 고른다(잘못 누른 아이가 남의 글을 여는 것 방지. 서버가 `{ confirmNumber }`를 돌려주고, 폼이 hidden `confirm`에 같은 번호를 실어 다시 보냄).
+- 번호가 아니거나 범위 밖이면 같은 화면에 에러 메시지 표시(`useActionState` 사용).
 
 ---
 

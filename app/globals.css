@@ -2060,3 +2060,72 @@ a {
     flex-basis: 300px;
   }
 }
+
+/* 학생 입장: 이미 글이 있는 번호로 들어올 때 한 번 더 묻는 칸 */
+.join-confirm {
+  margin-top: 0.8rem;
+  padding: 1rem 1.2rem;
+  background-color: #fff8e1;
+  border: 1.5px solid #ffca28;
+  border-radius: 10px;
+}
+
+.join-confirm-title {
+  margin: 0 0 0.3rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.join-confirm-body {
+  margin: 0 0 0.9rem;
+  font-size: 0.92rem;
+  color: #555;
+}
+
+.join-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.join-confirm-actions button {
+  flex: 1 1 10rem;
+}
+
+/* 개인정보 처리방침 */
+.privacy-doc h2 {
+  margin: 1.8rem 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.privacy-doc p,
+.privacy-doc li {
+  line-height: 1.7;
+  color: #333;
+}
+
+.privacy-doc table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.privacy-doc th,
+.privacy-doc td {
+  border: 1px solid #e0e0e0;
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.privacy-doc th {
+  background: #fafafa;
+}
+
+.privacy-link {
+  display: block;
+  margin-top: 2rem;
+  font-size: 0.85rem;
+  color: #888;
+  text-align: center;
+}

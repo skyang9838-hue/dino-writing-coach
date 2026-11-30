@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { auth, signIn } from '../../auth.js'
 import { devLogin } from '../../lib/devLogin.js'
+import Link from 'next/link'
 import { DinoIcon } from '../../components/DinoIcon.jsx'
 
 export default async function LoginPage() {
@@ -31,6 +32,10 @@ export default async function LoginPage() {
           </button>
         </form>
       )}
+
+      <Link href="/privacy" className="privacy-link">
+        개인정보 처리방침
+      </Link>
     </div>
   )
 }
