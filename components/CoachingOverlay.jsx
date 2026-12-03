@@ -1,36 +1,32 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { COACHING_STEPS, WRITING_TIPS } from '../lib/coachingWait.js'
+import { COACHING_STEPS } from '../lib/coachingWait.js'
 import { getEggScene, getEggSceneMessage, getEggStage } from '../lib/egg.js'
 
 const STEP_MS = 2200
-const TIP_MS = 3500
 const SCENE_MS = { hatch: 4200, crack: 3000, wobble: 2600, rest: 2000 }
 
 // 코칭을 누르면 화면 전체를 덮는 게임 로딩 화면 (2026-12-01 사용자: "전체화면 게임 느낌").
-// phase 'waiting' = 디노 읽는 연출 + 게이지 + TIP, 'result' = 알 장면(금·깨어남) 뒤 스스로 닫힘.
+// phase 'waiting' = 디노 읽는 연출 + 게이지 + 꿀팁 하나(예시 포함, 안 바뀜), 'result' = 알 장면(금·깨어남) 뒤 스스로 닫힘.
 // 소리 없음 (교실에서 20명이 동시에 누름).
-export function CoachingOverlay({ phase, previous, next, onClose }) {
-  if (phase === 'waiting') return <WaitingScene />
+export function CoachingOverlay({ phase, tip, previous, next, onClose }) {
+  if (phase === 'waiting') return <WaitingScene tip={tip} />
   const scene = getEggScene(previous, next)
   if (!scene) return null
   return <EggScene scene={scene} previous={previous} next={next} onClose={onClose} />
 }
 
-function WaitingScene() {
+function WaitingScene({ tip }) {
   const [step, setStep] = useState(0)
-  const [tip, setTip] = useState(() => Math.floor(Math.random() * WRITING_TIPS.length))
   const [filled, setFilled] = useState(false)
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => setFilled(true))
     const stepTimer = setInterval(() => setStep((s) => Math.min(s + 1, COACHING_STEPS.length - 1)), STEP_MS)
-    const tipTimer = setInterval(() => setTip((t) => (t + 1) % WRITING_TIPS.length), TIP_MS)
     return () => {
       cancelAnimationFrame(raf)
       clearInterval(stepTimer)
-      clearInterval(tipTimer)
     }
   }, [])
 
@@ -43,10 +39,29 @@ function WaitingScene() {
         <div className="game-gauge" aria-hidden="true">
           <div className={`game-gauge-fill ${filled ? 'is-running' : ''}`} />
         </div>
-        <div className="game-tip" key={tip}>
-          <span className="game-tip-label">TIP</span>
-          <p className="game-tip-text">{WRITING_TIPS[tip]}</p>
-        </div>
+        {tip && (
+          <div className="game-tip">
+            <div className="game-tip-head">
+              <span className="game-tip-label">TIP</span>
+              <p className="game-tip-text">{tip.text}</p>
+            </div>
+            <div className="game-tip-example">
+              <TipExample mark="✗" kind="bad" lines={tip.bad} />
+              <TipExample mark="✓" kind="good" lines={tip.good} />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function TipExample({ mark, kind, lines }) {
+  return (
+    <div className={`game-tip-row is-${kind}`}>
+      <span className="game-tip-mark" aria-label={kind === 'good' ? '좋은 예' : '고칠 예'}>{mark}</span>
+      <div className="game-tip-lines">
+        {lines.map((line, index) => <p key={index}>{line}</p>)}
       </div>
     </div>
   )

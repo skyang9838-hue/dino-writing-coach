@@ -8,7 +8,7 @@ import { RevisionHistory } from './RevisionHistory.jsx'
 import { DinoIcon } from './DinoIcon.jsx'
 import { CoachingOverlay } from './CoachingOverlay.jsx'
 import { getEggStage } from '../lib/egg.js'
-import { withMinimumWait } from '../lib/coachingWait.js'
+import { pickWritingTip, withMinimumWait } from '../lib/coachingWait.js'
 
 const AUTOSAVE_DELAY_MS = 800
 
@@ -70,7 +70,7 @@ export function WritingScreen({ submissionId, studentName, activity, initial }) 
   const handleCoachClick = async () => {
     setIsCoaching(true)
     setError(null)
-    setOverlay({ phase: 'waiting' })
+    setOverlay({ phase: 'waiting', tip: pickWritingTip(writing) })
     const previousAttainment = attainment
 
     const result = await withMinimumWait(requestCoaching(submissionId, writing, selectedIds))
